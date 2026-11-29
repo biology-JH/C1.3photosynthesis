@@ -179,7 +179,7 @@ img { display: block; max-width: 100%; }
 .answer-letter { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border: 1px solid #cbd7cd; border-radius: 50%; color: var(--jade-deep); font: 500 24px/1 'DM Mono', monospace; }
 .answer-option.is-correct { border-color: #318068; background: #e5f3e9; }
 .answer-option.is-incorrect { border-color: #cf684d; background: #fff0eb; }
-.answer-feedback { min-height: 36px; margin: 12px 0 0; color: #607675; font-size: 24px; line-height: 1.4; }
+.answer-feedback { min-height: 36px; margin: 12px 0 0; color: #607675; font-size: 20px; line-height: 1.4; }
 .feedback-title { font-weight: 800; color: var(--jade-deep); }
 .feedback-incorrect .feedback-title { color: #a24933; }
 
