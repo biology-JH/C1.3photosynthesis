@@ -1,4 +1,4 @@
-import {keyTerms,parts} from '/data.js?v=c13-2026-12-face-v1';
+import {keyTerms,parts} from '/data.js?v=c13-2026-12-face-v2';
 const blog=document.querySelector('#learning-blog'), all=parts.flatMap(p=>p.points), answers=JSON.parse(localStorage.getItem('c13-answers')||'{}'), mastered=new Set(JSON.parse(localStorage.getItem('c13-mastered')||'[]'));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const en=x=>`<span class="en">${esc(x?.en||'')}</span>`, bilingual=(x)=>`${en(x)}<span class="zh" lang="zh-Hant">${esc(x?.zh||'')}</span>`;
