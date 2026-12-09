@@ -15,27 +15,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="/assets/figures/hero-sunburst-1200.webp" imagesrcset="/assets/figures/hero-sunburst-1200.webp 1200w, /assets/figures/hero-sunburst-2400.webp 2400w" imagesizes="100vw">
-  <link rel="stylesheet" href="/styles.css?v=c13-2026-12-editorial-v1">
+  <link rel="stylesheet" href="/styles.css?v=c13-2026-12-header-v2">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to the lesson</a>
 
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="C1.3 Photosynthesis Lab home">
-      <span class="brand-mark" aria-hidden="true">C1.3</span>
+    <a class="brand header-brand" href="#top" aria-label="C1.3 Photosynthesis Lab home">
+      <span class="brand-seal" aria-hidden="true">
+        <svg viewBox="0 0 44 44" focusable="false">
+          <path class="seal-orbit" d="M22 3.5a18.5 18.5 0 1 1 0 37 18.5 18.5 0 0 1 0-37Z"/>
+          <path class="seal-leaf" d="M22 33c0-8.4 4.3-15 12.2-19.1-.8 9.5-4.9 16.2-12.2 19.1Z"/>
+          <path class="seal-leaf seal-leaf-back" d="M22 33c-1.1-6.4-4.5-11.5-10.8-14.7.9 6.8 4.5 12.2 10.8 14.7Z"/>
+          <path class="seal-vein" d="M22 33c2-6.8 5.1-12.4 9.8-17"/>
+          <path class="seal-stem" d="M22 34V19"/>
+          <circle class="seal-sun" cx="32.2" cy="9.8" r="2.6"/>
+        </svg>
+      </span>
       <span class="brand-copy">
-        <span class="brand-name">Photosynthesis Lab</span>
-        <span class="brand-sub">IB Biology · C1.3</span>
+        <span class="brand-name">Photosynthesis <em>Lab</em></span>
+        <span class="brand-sub">C1.3 · IB Biology</span>
       </span>
     </a>
     <nav class="top-nav" aria-label="Lesson sections">
-      <a href="#part-one">Part 1</a>
-      <a href="#part-two">Part 2</a>
-      <a href="#part-one-terms">Key terms <span class="nav-zh" lang="zh-Hant">核心詞彙</span></a>
+      <a href="#part-one"><span class="nav-num" aria-hidden="true">01</span><span>Part 1</span></a>
+      <a href="#part-two"><span class="nav-num" aria-hidden="true">02</span><span>Part 2</span></a>
+      <a href="#part-one-terms"><span class="nav-num" aria-hidden="true">03</span><span>Key terms <span class="nav-zh" lang="zh-Hant">核心詞彙</span></span></a>
     </nav>
     <div class="header-progress" aria-label="Lesson progress">
-      <span class="progress-chip" id="progress-label">0 / 19 mastered</span>
-      <span class="progress-chip score-chip" id="score-label">0 / 19 checks</span>
+      <span class="progress-kicker">Lesson progress</span>
+      <div class="progress-readouts">
+        <span class="progress-readout">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <b id="progress-label">0 / 19</b>
+          <span class="progress-word">mastered</span>
+        </span>
+        <span class="progress-readout progress-readout-score">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <b id="score-label">0 / 19</b>
+          <span class="progress-word">checks</span>
+        </span>
+      </div>
     </div>
   </header>
 
@@ -124,8 +144,8 @@
       <a class="brand footer-brand" href="#top">
         <span class="brand-mark" aria-hidden="true">C1.3</span>
         <span class="brand-copy">
-          <span class="brand-name">Photosynthesis Lab</span>
-          <span class="brand-sub">IB Biology · C1.3</span>
+          <span class="brand-name">Photosynthesis <em>Lab</em></span>
+          <span class="brand-sub">C1.3 · IB Biology</span>
         </span>
       </a>
       <p class="footer-line">Follow the energy. Track the carbon.</p>
@@ -136,6 +156,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=c13-2026-12-editorial-v1"></script>
+  <script type="module" src="/app.js?v=c13-2026-12-header-v2"></script>
 </body>
 </html>
