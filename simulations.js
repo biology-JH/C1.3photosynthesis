@@ -263,7 +263,159 @@ function drawChemiosmosis(ctx, state) {
   label(ctx, 'LUMEN → STROMA', 520, 386, 10, COLORS.sun, 800);
 }
 
+function responsiveCanvas(canvas, ctx, type, onResize) {
+  const holder = canvas.parentElement;
+  let lastLayout = '';
+  const resize = () => {
+    const width = Math.max(280, Math.floor(holder.clientWidth || 1040));
+    const compact = width < 720;
+    const logicalWidth = compact ? width : 1040;
+    const logicalHeight = compact
+      ? type === 'calvin' ? 630 : type === 'chemiosmosis' ? 500 : 680
+      : 400;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const key = `${logicalWidth}:${logicalHeight}:${dpr}`;
+    if (key === lastLayout) return;
+    lastLayout = key;
+    canvas.width = Math.round(logicalWidth * dpr);
+    canvas.height = Math.round(logicalHeight * dpr);
+    canvas.style.aspectRatio = `${logicalWidth} / ${logicalHeight}`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    onResize({ width: logicalWidth, height: logicalHeight, compact });
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(holder);
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+  return resize;
+}
+
+function mobileBackground(ctx, w, h, title, subtitle) {
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#17493b');
+  bg.addColorStop(1, '#0b2923');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  const glow = ctx.createRadialGradient(w * .82, 0, 2, w * .82, 0, w * .72);
+  glow.addColorStop(0, 'rgba(240,195,106,.18)');
+  glow.addColorStop(1, 'rgba(240,195,106,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h * .45);
+  label(ctx, title, w / 2, 24, 13, '#e1eadb', 800);
+  label(ctx, subtitle, w / 2, 46, 10, '#b8d0bf', 600);
+}
+
+function mobileCard(ctx, x, y, width, title, subtitle, active = false, accent = COLORS.sun) {
+  roundedRect(ctx, x - width / 2, y - 18, width, 36, 12,
+    active ? 'rgba(240,195,106,.19)' : 'rgba(255,253,247,.075)',
+    active ? accent : 'rgba(255,253,247,.28)');
+  label(ctx, title, x, y - 5, 12, active ? accent : COLORS.paper, 800);
+  label(ctx, subtitle, x, y + 9, 9.5, '#c1d7c8', 600);
+}
+
+function drawMobileAtpPanel(ctx, state, w, top) {
+  const cx = w / 2;
+  const membraneY = top + 98;
+  label(ctx, 'STROMA · ATP MADE', cx, top + 11, 11, '#c1d7c8', 800);
+  roundedRect(ctx, cx - 61, top + 27, 122, 31, 15, 'rgba(74,154,112,.25)', 'rgba(183,225,188,.56)');
+  label(ctx, `ATP${state.atp ? ` · ${state.atp}` : ''}`, cx, top + 42, 14, COLORS.mint, 800);
+  label(ctx, 'ADP + Pᵢ', cx, top + 75, 10, COLORS.paper, 700);
+  roundedRect(ctx, 16, membraneY - 17, w - 32, 34, 16, 'rgba(167,204,169,.18)', 'rgba(213,236,203,.23)');
+  ctx.fillStyle = 'rgba(209,232,194,.17)';
+  ctx.fillRect(24, membraneY - 4, w - 48, 8);
+  arrow(ctx, cx, top + 192, cx, membraneY + 30, COLORS.sun, 3, 9);
+  arrow(ctx, cx, membraneY - 30, cx, top + 59, COLORS.mint, 2.5, 8);
+  const protonXs = [cx - Math.min(64, w * .2), cx + Math.min(64, w * .2), cx];
+  protonXs.forEach((x, i) => {
+    ctx.fillStyle = i === 2 ? COLORS.sun : 'rgba(240,195,106,.7)';
+    ctx.beginPath(); ctx.arc(x, top + 157 + i * 14, 4.5, 0, Math.PI * 2); ctx.fill();
+  });
+  station(ctx, cx, membraneY, 'ATP synthase', 'H⁺ channel', true, Math.min(148, w - 54));
+  label(ctx, 'H⁺ flow: lumen → stroma', cx, top + 218, 10, '#e3eadb', 600);
+  label(ctx, 'THYLAKOID LUMEN', cx, top + 240, 10, COLORS.sun, 800);
+}
+
+function drawMobileChemiosmosis(ctx, state, w, h, now) {
+  mobileBackground(ctx, w, h, 'CHEMIOSMOSIS', 'A proton gradient powers ATP synthase');
+  const cx = w / 2;
+  const membraneY = 235;
+  label(ctx, 'STROMA', 18, 76, 10, '#c1d7c8', 800, 'left');
+  roundedRect(ctx, cx - 58, 96, 116, 34, 16, 'rgba(74,154,112,.25)', 'rgba(183,225,188,.56)');
+  label(ctx, `ATP${state.atp ? ` · ${state.atp}` : ''}`, cx, 113, 15, COLORS.mint, 800);
+  label(ctx, 'ADP + Pᵢ', cx, 164, 12, COLORS.paper, 700);
+  roundedRect(ctx, 16, membraneY - 19, w - 32, 38, 18, 'rgba(167,204,169,.18)', 'rgba(213,236,203,.23)');
+  ctx.fillStyle = 'rgba(209,232,194,.17)';
+  ctx.fillRect(25, membraneY - 5, w - 50, 10);
+  arrow(ctx, cx, 405, cx, membraneY + 32, COLORS.sun, 4, 11);
+  arrow(ctx, cx, membraneY - 32, cx, 184, COLORS.mint, 2.5, 8);
+  label(ctx, `LUMEN H⁺ LEVEL · ${state.gradient}/6`, 24, 302, 10, COLORS.sun, 700, 'left');
+  for (let i = 0; i < 3 + state.gradient * 2; i++) {
+    const x = 28 + ((i * 61) % Math.max(1, w - 56));
+    const y = 332 + ((i * 29) % 78);
+    ctx.fillStyle = i % 3 === 0 ? COLORS.sun : 'rgba(240,195,106,.68)';
+    ctx.beginPath(); ctx.arc(x, y, i % 3 === 0 ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+  station(ctx, cx, membraneY, 'ATP synthase', 'H⁺ channel + enzyme', true, Math.min(164, w - 50));
+  if (state.playing && !reducedMotion.matches) electron(ctx, cx, 392 - ((now / 7) % 104), 6);
+  label(ctx, 'THYLAKOID LUMEN', cx, 447, 10, COLORS.sun, 800);
+  label(ctx, 'H⁺ flows down its gradient into the stroma.', cx, 468, 9, '#d9e5d8', 600);
+  label(ctx, 'ATP synthase uses that flow to make ATP.', cx, 483, 9, '#d9e5d8', 600);
+}
+
+function drawMobileLight(ctx, state, now) {
+  const { width: w, height: h } = state;
+  if (state.mode === 'chemiosmosis') {
+    drawMobileChemiosmosis(ctx, state, w, h, now);
+    return;
+  }
+  if (state.mode === 'linear') {
+    mobileBackground(ctx, w, h, 'NON-CYCLIC · LINEAR ELECTRON FLOW', 'Water supplies electrons; NADP⁺ is the final acceptor');
+    label(ctx, '2H₂O → O₂ + 4H⁺ + 4e⁻', w / 2, 67, 11, '#f1d6c5', 700);
+    const nodes = [
+      ['PSII · P680', 'water split; O₂ released'], ['PQ', 'plastoquinone'],
+      ['Cytochrome b₆f', 'pumps H⁺ into the lumen'], ['PC', 'plastocyanin'],
+      ['PSI · P700', 'second light excitation'], ['Fd', 'ferredoxin'],
+      ['NADP⁺ reductase', 'NADP⁺ → NADPH'],
+    ];
+    const cx = w / 2, cardWidth = Math.min(w - 74, 330), startY = 101, gap = 41;
+    nodes.forEach(([title, subtitle], i) => {
+      const y = startY + i * gap;
+      if (i < nodes.length - 1) arrow(ctx, cx, y + 19, cx, y + gap - 19, 'rgba(183,225,188,.75)', 2.5, 7);
+      mobileCard(ctx, cx, y, cardWidth, title, subtitle, i === Math.min(state.step, nodes.length - 1));
+    });
+    label(ctx, 'LIGHT', w - 28, startY, 9, COLORS.sun, 800);
+    label(ctx, 'LIGHT', w - 28, startY + 4 * gap, 9, COLORS.sun, 800);
+    const segment = Math.min(state.step, nodes.length - 2);
+    const t = state.playing && !reducedMotion.matches ? (now / 1050) % 1 : .48;
+    electron(ctx, cx, startY + segment * gap + 18 + (gap - 36) * t, 5.5);
+    label(ctx, 'ATP + NADPH produced · O₂ released', cx, 394, 10, COLORS.mint, 800);
+    drawMobileAtpPanel(ctx, state, w, 410);
+    return;
+  }
+
+  mobileBackground(ctx, w, h, 'CYCLIC ELECTRON FLOW', 'PSI electrons return to PSI; no water is split');
+  const nodes = [
+    ['PSI · P700', 'light excites an electron'], ['Fd', 'ferredoxin receives it'],
+    ['PQ', 'plastoquinone'], ['Cytochrome b₆f', 'moves H⁺ into lumen'],
+    ['PC', 'plastocyanin returns e⁻'],
+  ];
+  const cx = w / 2, cardWidth = Math.min(w - 88, 300), startY = 98, gap = 48;
+  nodes.forEach(([title, subtitle], i) => {
+    const y = startY + i * gap;
+    if (i < nodes.length - 1) arrow(ctx, cx, y + 19, cx, y + gap - 19, 'rgba(183,225,188,.75)', 2.5, 7);
+    mobileCard(ctx, cx, y, cardWidth, title, subtitle, i === Math.min(state.step, nodes.length - 1));
+  });
+  const edge = (w + cardWidth) / 2;
+  pathArrow(ctx, [[edge, startY + (nodes.length - 1) * gap], [w - 17, startY + (nodes.length - 1) * gap], [w - 17, startY], [edge, startY]], COLORS.mint, 2.5, 8);
+  label(ctx, 'EXTRA ATP ONLY · NO NADPH · NO O₂', cx, 348, 10, COLORS.mint, 800);
+  const segment = Math.min(state.step, nodes.length - 2);
+  const t = state.playing && !reducedMotion.matches ? (now / 1050) % 1 : .48;
+  electron(ctx, cx, startY + segment * gap + 18 + (gap - 36) * t, 5.5);
+  drawMobileAtpPanel(ctx, state, w, 380);
+}
+
 function drawLight(ctx, state, now) {
+  if (state.compact) { drawMobileLight(ctx, state, now); return; }
   if (state.mode === 'linear') drawLinear(ctx, state, now);
   else if (state.mode === 'cyclic') drawCyclic(ctx, state, now);
   else drawChemiosmosis(ctx, state);
@@ -273,7 +425,7 @@ function initLightModule(root) {
   const canvas = root.querySelector('canvas');
   const ctx = canvas?.getContext('2d');
   if (!ctx) return;
-  const state = { mode: 'linear', step: 0, playing: false, gradient: 4, atp: 0, lastTick: performance.now() };
+  const state = { mode: 'linear', step: 0, playing: false, gradient: 4, atp: 0, lastTick: performance.now(), width: 1040, height: 400, compact: false };
   const feedback = root.querySelector('[data-sim-feedback]');
   const stepStatus = root.querySelector('[data-sim-step-status]');
   const playButton = root.querySelector('[data-sim-action="toggle"]');
@@ -283,7 +435,7 @@ function initLightModule(root) {
   let raf = 0;
 
   function render(now = performance.now()) {
-    ctx.clearRect(0, 0, 1040, 400);
+    ctx.clearRect(0, 0, state.width, state.height);
     drawLight(ctx, state, now);
     const stages = LIGHT_STEPS[state.mode];
     const active = state.step % stages.length;
@@ -307,6 +459,12 @@ function initLightModule(root) {
     playButton.textContent = state.playing ? 'Pause' : 'Play';
     playButton.setAttribute('aria-pressed', String(state.playing));
   }
+
+  const resizeCanvas = responsiveCanvas(canvas, ctx, 'light', layout => {
+    Object.assign(state, layout);
+    render();
+  });
+  document.fonts?.ready?.then(() => render());
 
   function animate(now) {
     if (!state.playing) return;
@@ -332,13 +490,8 @@ function initLightModule(root) {
     state.step = 0;
     state.atp = 0;
     state.lastTick = performance.now();
+    resizeCanvas();
     render();
-    if (state.mode === 'chemiosmosis') {
-      const viewport = root.querySelector('.sim-canvas-scroll');
-      if (viewport && viewport.scrollWidth > viewport.clientWidth) {
-        viewport.scrollLeft = Math.max(0, Math.min(520 - viewport.clientWidth / 2, viewport.scrollWidth - viewport.clientWidth));
-      }
-    }
   }));
   root.querySelector('[data-sim-action="toggle"]')?.addEventListener('click', () => {
     state.playing = !state.playing;
@@ -394,7 +547,56 @@ function molecule(ctx, x, y, title, count, active, sub = '') {
   if (sub) label(ctx, sub, x, y + 25, 10, '#b4cbb8', 600);
 }
 
+function mobileCycleCard(ctx, x, y, width, title, subtitle, active = false) {
+  roundedRect(ctx, x - width / 2, y - 25, width, 50, 13,
+    active ? 'rgba(135,212,154,.2)' : 'rgba(255,253,247,.07)',
+    active ? COLORS.carbon : 'rgba(255,253,247,.28)');
+  label(ctx, title, x, y - 7, 11.5, active ? COLORS.carbon : COLORS.paper, 800);
+  label(ctx, subtitle, x, y + 11, 9.2, '#c1d7c8', 600);
+}
+
+function drawMobileCalvin(ctx, state, now) {
+  const { width: w, height: h } = state;
+  mobileBackground(ctx, w, h, `CALVIN CYCLE · ${state.co2} CO₂`, 'Stroma · follow carbon through fixation and regeneration');
+  const center = w / 2;
+  const scale = state.co2 / 3;
+  const counts = { ruBP: 3 * scale, gp: 6 * scale, tp: 6 * scale, net: scale, recycle: 5 * scale };
+  const cardWidth = Math.min(w - 70, 330);
+  const stageY = [100, 190, 280, 370];
+  const active = state.step;
+
+  // The return loop sits outside the cards so every stage remains visible.
+  pathArrow(ctx, [[center - cardWidth / 2, 535], [16, 535], [16, 100], [center - cardWidth / 2, 100]], 'rgba(183,225,188,.62)', 2.5, 8);
+  mobileCycleCard(ctx, center, stageY[0], cardWidth, 'CARBON FIXATION · RUBISCO', `${state.co2} CO₂ + ${counts.ruBP} RuBP`, active === 0 || active === 1 || active === 5);
+  arrow(ctx, center, 126, center, 164, 'rgba(183,225,188,.75)', 2.5, 7);
+  mobileCycleCard(ctx, center, stageY[1], cardWidth, 'GP FORMED', `${counts.gp} molecules · 3-carbon compound`, active === 1 || active === 2);
+  arrow(ctx, center, 216, center, 254, 'rgba(183,225,188,.75)', 2.5, 7);
+  mobileCycleCard(ctx, center, stageY[2], cardWidth, 'REDUCTION · ATP + NADPH', `${counts.gp} GP → ${counts.tp} TP`, active === 2);
+  arrow(ctx, center, 306, center, 344, 'rgba(183,225,188,.75)', 2.5, 7);
+  mobileCycleCard(ctx, center, stageY[3], cardWidth, 'TRIOSE PHOSPHATE (TP)', `${counts.tp} TP molecules`, active === 3);
+
+  const splitWidth = Math.min(142, (w - 54) / 2);
+  const leftX = w * .29, rightX = w * .71, splitY = 452;
+  pathArrow(ctx, [[center, 396], [center, 414], [leftX, 414], [leftX, splitY - 26]], 'rgba(183,225,188,.75)', 2.2, 7);
+  pathArrow(ctx, [[center, 396], [center, 414], [rightX, 414], [rightX, splitY - 26]], 'rgba(183,225,188,.75)', 2.2, 7);
+  mobileCycleCard(ctx, leftX, splitY, splitWidth, `${counts.net} TP OUT`, 'to carbohydrates', active === 3);
+  mobileCycleCard(ctx, rightX, splitY, splitWidth, `${counts.recycle} TP RECYCLED`, `+ ${state.co2} ATP`, active === 4);
+  pathArrow(ctx, [[rightX, splitY + 26], [rightX, 500], [center, 500], [center, 508]], 'rgba(183,225,188,.75)', 2.2, 7);
+  mobileCycleCard(ctx, center, 535, cardWidth, `${counts.ruBP} RuBP REGENERATED`, `${counts.recycle} TP + ${state.co2} ATP rebuild RuBP`, active === 4 || active === 5);
+
+  const routes = [
+    [[center, 126], [center, 164]], [[center, 216], [center, 254]],
+    [[center, 306], [center, 344]], [[center, 396], [center, 426]],
+    [[rightX, splitY + 26], [center, 508]], [[16, 500], [16, 150]],
+  ];
+  const [a, b] = routes[state.step];
+  const t = state.playing && !reducedMotion.matches ? (now / 1500) % 1 : .5;
+  carbonDot(ctx, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 5.5, COLORS.sun);
+  label(ctx, `${state.co2} CO₂ → ${counts.gp} GP → ${counts.tp} TP → ${counts.net} net TP`, center, 604, 10, '#e1e9db', 700);
+}
+
 function drawCalvin(ctx, state, now) {
+  if (state.compact) { drawMobileCalvin(ctx, state, now); return; }
   const w = 1040, h = 400;
   const bg = ctx.createLinearGradient(0, 0, w, h);
   bg.addColorStop(0, '#17493b'); bg.addColorStop(1, '#0b2923');
@@ -447,7 +649,7 @@ function initCalvinModule(root) {
   const canvas = root.querySelector('canvas');
   const ctx = canvas?.getContext('2d');
   if (!ctx) return;
-  const state = { step: 0, co2: 3, playing: false, lastTick: performance.now() };
+  const state = { step: 0, co2: 3, playing: false, lastTick: performance.now(), width: 1040, height: 400, compact: false };
   const feedback = root.querySelector('[data-sim-feedback]');
   const stepStatus = root.querySelector('[data-sim-step-status]');
   const playButton = root.querySelector('[data-sim-action="toggle"]');
@@ -456,7 +658,7 @@ function initCalvinModule(root) {
   let raf = 0;
 
   function render(now = performance.now()) {
-    ctx.clearRect(0, 0, 1040, 400);
+    ctx.clearRect(0, 0, state.width, state.height);
     drawCalvin(ctx, state, now);
     feedback.textContent = CYCLE_STEPS[state.step][1];
     stepStatus.textContent = `${CYCLE_STEPS[state.step][0]} · ${state.step + 1} of ${CYCLE_STEPS.length}`;
@@ -480,6 +682,12 @@ function initCalvinModule(root) {
       if (el) el.textContent = value;
     }
   }
+
+  responsiveCanvas(canvas, ctx, 'calvin', layout => {
+    Object.assign(state, layout);
+    render();
+  });
+  document.fonts?.ready?.then(() => render());
 
   function animate(now) {
     if (!state.playing) return;
@@ -523,12 +731,12 @@ const LIGHT_MARKUP = `
       <button id="light-sim-tab-cyclic" class="sim-tab" type="button" role="tab" aria-selected="false" aria-controls="light-sim-canvas-panel" data-sim-mode="cyclic">02 · Cyclic</button>
       <button id="light-sim-tab-chemiosmosis" class="sim-tab" type="button" role="tab" aria-selected="false" aria-controls="light-sim-canvas-panel" data-sim-mode="chemiosmosis">03 · Chemiosmosis</button>
     </div>
-    <div id="light-sim-canvas-panel" class="sim-canvas-scroll" role="tabpanel" aria-labelledby="light-sim-tab-linear" tabindex="0" aria-label="Scrollable light-reaction diagram">
+    <div id="light-sim-canvas-panel" class="sim-canvas-scroll" role="tabpanel" aria-labelledby="light-sim-tab-linear" tabindex="0" aria-label="Light-reaction diagram">
       <canvas id="light-sim-canvas" class="sim-canvas" width="1040" height="400" role="img" aria-label="Animated linear electron flow from water through PSII and PSI to NADPH, with proton pumping across the thylakoid membrane.">
         Light-reaction diagram: non-cyclic flow moves electrons from water through PSII and PSI to NADP⁺; cyclic flow returns PSI electrons; chemiosmosis moves H⁺ through ATP synthase.
       </canvas>
     </div>
-    <p class="sim-canvas-hint">The diagram is wider than this frame. Swipe or scroll sideways to follow the complete pathway.</p>
+    <p class="sim-canvas-hint">The full pathway stays in view. Use Step to follow each stage.</p>
     <div class="sim-legend" aria-hidden="true"><span><i class="legend-electron"></i> electrons</span><span><i class="legend-proton"></i> H⁺ gradient</span><span><i class="legend-light"></i> light energy</span></div>
     <div class="sim-readout"><span class="sim-step-status" data-sim-step-status aria-live="polite"></span><p class="sim-feedback" data-sim-feedback aria-live="polite"></p></div>
     <div class="sim-control-row">
@@ -547,12 +755,12 @@ const CALVIN_MARKUP = `
     <div class="simulation-topline"><p class="section-kicker">CANVAS LAB · CARBON TRACKER</p><span class="simulation-stamp">C1.3.15–17</span></div>
     <h4 id="calvin-sim-title">Run a Calvin-cycle batch</h4>
     <p class="simulation-intro">Choose 3 or 6 CO₂, then play or step through fixation, reduction, TP output and RuBP regeneration.</p>
-    <div class="sim-canvas-scroll" tabindex="0" aria-label="Scrollable Calvin-cycle diagram">
+    <div class="sim-canvas-scroll" tabindex="0" aria-label="Calvin-cycle diagram">
       <canvas id="calvin-sim-canvas" class="sim-canvas" width="1040" height="400" role="img" aria-label="Animated Calvin cycle tracing carbon from carbon dioxide and RuBP to GP, TP, net carbohydrate, and regenerated RuBP.">
         Calvin cycle: Rubisco fixes CO₂ to RuBP, forming GP; ATP and NADPH reduce GP to TP; some TP exits and the rest regenerates RuBP using ATP.
       </canvas>
     </div>
-    <p class="sim-canvas-hint">Swipe or scroll sideways to follow each carbon step around the cycle.</p>
+    <p class="sim-canvas-hint">The full carbon route stays in view. Use Step to follow each stage.</p>
     <div class="sim-metrics" aria-label="Calvin-cycle molecule counts">
       <span><small>CO₂ fixed</small><b data-metric-fixed>—</b></span>
       <span><small>GP formed</small><b data-metric-gp>—</b></span>

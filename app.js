@@ -1,5 +1,5 @@
 import {keyTerms,parts} from '/data.js?v=c13-2026-12-simulation-v3';
-import {initPhotosynthesisSimulations} from '/simulations.js?v=c13-2026-12-simulation-v4';
+import {initPhotosynthesisSimulations} from '/simulations.js?v=c13-2026-12-simulation-v5';
 const figureSizes={
   'absorption-action-spectra-panels-no-results.png': [602, 650],
   'absorption-spectrum.png': [1023, 367],
